@@ -81,6 +81,15 @@
 @end
 
 @implementation FVPVideoPlayerPlugin
+
+- (void)useAssetFactory:(id<FVPAVFactory>)factory {
+  self.avFactory = factory;
+}
+
+- (nullable AVPlayer *)playerForIdentifier:(int64_t)identifier {
+  return self.playersByIdentifier[@(identifier)].player;
+}
+
 + (void)registerWithRegistrar:(NSObject<FlutterPluginRegistrar> *)registrar {
   FVPVideoPlayerPlugin *instance = [[FVPVideoPlayerPlugin alloc] initWithRegistrar:registrar];
   // Publish the instance so that it receives detachFromEngineForRegistrar:.

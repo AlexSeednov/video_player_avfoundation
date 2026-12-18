@@ -13,3 +13,10 @@ should add it to your `pubspec.yaml` as usual.
 
 [1]: https://pub.dev/packages/video_player
 [2]: https://flutter.dev/to/endorsed-federated-plugin
+
+## Native playback integration
+
+The registered plugin exposes `player(for:)` for native PiP and buffering.
+The lookup returns nil once the player has been disposed. Install a custom
+asset factory with `useAssetFactory(_:)` before creating any controllers to
+handle FairPlay on both the initial asset and replacement items.
