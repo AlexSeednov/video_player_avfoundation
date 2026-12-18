@@ -121,7 +121,7 @@ static NSDictionary<NSString *, NSValue *> *FVPGetPlayerItemObservations(void) {
                        if (error == nil && tracks != nil) {
                          processVideoTracks(tracks);
                        } else if (error != nil) {
-                         NSLog(@"Error loading tracks: %@", error);
+                         NSLog(@"Error loading tracks, code=%ld", (long)error.code);
                        }
                      }];
       } else {
@@ -568,7 +568,7 @@ NS_INLINE CGFloat radiansToDegrees(CGFloat radians) {
                        if (loadError == nil && tracks != nil) {
                          processVideoTracks(tracks);
                        } else if (loadError != nil) {
-                         NSLog(@"Error loading tracks: %@", loadError);
+                         NSLog(@"Error loading tracks, code=%ld", (long)loadError.code);
                        }
                      }];
       } else {

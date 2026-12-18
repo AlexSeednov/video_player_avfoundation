@@ -1,3 +1,9 @@
+## 2.9.3+5 - Forked
+
+* Logs track-loading error codes without exposing source URLs.
+* Exposes the existing AVPlayer by identifier for picture-in-picture and buffer configuration.
+* Accepts an asset factory for custom key sessions on initial load and item replacement.
+
 ## 2.9.3+4 - Forked
 
 * Fixed unintended iOS playback pause when app is backgrounded without active PiP.
