@@ -51,6 +51,27 @@ class MockAVFoundationVideoPlayerApi extends _i1.Mock
           as String);
 
   @override
+  _i4.Future<bool> renewFairPlay(
+    int? playerId,
+    String? originalManifest,
+    String? manifest,
+    String? certificate,
+    String? license,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#renewFairPlay, [
+              playerId,
+              originalManifest,
+              manifest,
+              certificate,
+              license,
+            ]),
+            returnValue: _i4.Future<bool>.value(false),
+            returnValueForMissingStub: _i4.Future<bool>.value(false),
+          )
+          as _i4.Future<bool>);
+
+  @override
   _i4.Future<void> initialize() =>
       (super.noSuchMethod(
             Invocation.method(#initialize, []),

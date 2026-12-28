@@ -10,6 +10,37 @@ import 'package:video_player_platform_interface/video_player_platform_interface.
 
 import 'messages.g.dart';
 
+/// Source parameters transported separately from HTTP headers.
+final class AVFoundationVideoSource extends DataSource {
+  /// Creates a source for the native player.
+  AVFoundationVideoSource({
+    required super.sourceType,
+    super.uri,
+    super.httpHeaders,
+    super.formatHint,
+    this.licenseUri,
+    this.offlineId,
+    this.certificateUri,
+    this.forwardBufferSeconds,
+    this.initialBufferSeconds,
+  });
+
+  ///
+  final String? licenseUri;
+
+  ///
+  final String? offlineId;
+
+  ///
+  final String? certificateUri;
+
+  ///
+  final double? forwardBufferSeconds;
+
+  /// Optional buffering goal before first playback.
+  final double? initialBufferSeconds;
+}
+
 /// The non-test implementation of `_apiProvider`.
 VideoPlayerInstanceApi _productionApiProvider(int playerId) {
   return VideoPlayerInstanceApi(messageChannelSuffix: playerId.toString());
@@ -76,8 +107,26 @@ class AVFoundationVideoPlayer extends VideoPlayerPlatform {
     if (uri == null) {
       throw ArgumentError('Unable to construct a video asset from $dataSource');
     }
-    return CreationOptions(uri: uri, httpHeaders: dataSource.httpHeaders);
+    final source = dataSource is AVFoundationVideoSource ? dataSource : null;
+    return CreationOptions(
+      licenseUri: source?.licenseUri,
+      offlineId: source?.offlineId,
+      certificateUri: source?.certificateUri,
+      forwardBufferSeconds: source?.forwardBufferSeconds,
+      initialBufferSeconds: source?.initialBufferSeconds,
+      uri: uri,
+      httpHeaders: dataSource.httpHeaders,
+    );
   }
+
+  /// Refresh the addresses of the active FairPlay session.
+  Future<bool> renewFairPlay(
+    int playerId,
+    String expected,
+    String manifest,
+    String certificate,
+    String license,
+  ) => _api.renewFairPlay(playerId, expected, manifest, certificate, license);
 
   @override
   Future<int?> create(DataSource dataSource) async {
@@ -114,7 +163,6 @@ class AVFoundationVideoPlayer extends VideoPlayerPlatform {
 
     return playerId;
   }
-
 
   // TODO(Alex): добавить в VideoPlayerPlatform
   /// Replaces the current video content with a new one specified by [uri] and

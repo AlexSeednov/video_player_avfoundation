@@ -90,6 +90,22 @@
   return self.playersByIdentifier[@(identifier)].player;
 }
 
+- (NSNumber *)renewFairPlayForPlayer:(NSInteger)playerId
+                     originalManifest:(NSString *)originalManifest
+                             manifest:(NSString *)manifest
+                          certificate:(NSString *)certificate
+                              license:(NSString *)license
+                                error:(FlutterError *_Nullable *_Nonnull)error {
+  AVPlayerItem *item = [self playerForIdentifier:playerId].currentItem;
+  if (!item || item.status != AVPlayerItemStatusReadyToPlay) return @NO;
+  FVPPlaybackAsset *source = FVPPlaybackAssetForItem(item);
+  NSURL *next = [NSURL URLWithString:manifest];
+  NSURL *cert = [NSURL URLWithString:certificate];
+  NSURL *server = [NSURL URLWithString:license];
+  if (!source.renew || !next || !cert || !server) return @NO;
+  return @(source.renew(originalManifest, next, cert, server));
+}
+
 + (void)registerWithRegistrar:(NSObject<FlutterPluginRegistrar> *)registrar {
   FVPVideoPlayerPlugin *instance = [[FVPVideoPlayerPlugin alloc] initWithRegistrar:registrar];
   // Publish the instance so that it receives detachFromEngineForRegistrar:.
@@ -315,12 +331,7 @@ static void upgradeAudioSessionCategory(NSObject<FVPAVAudioSession> *session,
 /// Returns the AVPlayerItem corresponding to the given player creation options.
 - (nonnull NSObject<FVPAVPlayerItem> *)playerItemWithCreationOptions:
     (nonnull FVPCreationOptions *)options {
-  NSDictionary<NSString *, NSString *> *headers = options.httpHeaders;
-  NSDictionary<NSString *, id> *itemOptions =
-      headers.count == 0 ? nil : @{@"AVURLAssetHTTPHeaderFieldsKey" : headers};
-  NSObject<FVPAVAsset> *asset = [self.avFactory URLAssetWithURL:[NSURL URLWithString:options.uri]
-                                                        options:itemOptions];
-  return [self.avFactory playerItemWithAsset:asset];
+  return FVPCreateItem(self.avFactory, options);
 }
 
 @end

@@ -161,3 +161,65 @@
 }
 #endif
 @end
+
+#import <objc/runtime.h>
+#import "./include/video_player_avfoundation/messages.g.h"
+
+@implementation FVPPlaybackAsset
+- (instancetype)initWithURL:(NSURL *)url session:(AVContentKeySession *)session {
+  if ((self = [super init])) {
+    _url = url;
+    _session = session;
+  }
+  return self;
+}
+@end
+
+static char FVPPlaybackAssetKey;
+static char FVPPlaybackBufferKey;
+
+void FVPRestorePlaybackBuffer(AVPlayerItem *item) {
+  NSNumber *duration = objc_getAssociatedObject(item, &FVPPlaybackBufferKey);
+  if (!duration) return;
+  objc_setAssociatedObject(item, &FVPPlaybackBufferKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+  item.preferredForwardBufferDuration = duration.doubleValue;
+}
+
+FVPPlaybackAsset *FVPPlaybackAssetForItem(AVPlayerItem *item) {
+  return objc_getAssociatedObject(item, &FVPPlaybackAssetKey);
+}
+
+NSObject<FVPAVPlayerItem> *FVPCreateItem(id<FVPAVFactory> factory, FVPCreationOptions *options) {
+  NSURL *url = [NSURL URLWithString:options.uri];
+  FVPPlaybackAsset *source = nil;
+  if (options.offlineId || options.licenseUri || options.certificateUri) {
+    if ([(NSObject *)factory isKindOfClass:FVPDefaultAVFactory.class]) {
+      FVPDefaultAVFactory *provider = (FVPDefaultAVFactory *)factory;
+      if (provider.sourceProvider) {
+        NSURL *license = options.licenseUri ? [NSURL URLWithString:options.licenseUri] : nil;
+        NSURL *certificate = options.certificateUri ? [NSURL URLWithString:options.certificateUri] : nil;
+        source = provider.sourceProvider(url, certificate, license, options.offlineId);
+      }
+    }
+    // Fail closed without making a network request if the provider is unavailable.
+    url = source.url ?: [NSURL URLWithString:@"unavailable-player-source://missing"];
+  }
+  NSDictionary *headers = options.httpHeaders;
+  NSDictionary *itemOptions = headers.count ? @{@"AVURLAssetHTTPHeaderFieldsKey" : headers} : nil;
+  NSObject<FVPAVAsset> *asset = [factory URLAssetWithURL:url options:itemOptions];
+  NSObject<FVPAVPlayerItem> *item = [factory playerItemWithAsset:asset];
+  if (source) {
+    AVPlayerItem *native = item.playerItem;
+    [source.session addContentKeyRecipient:(AVURLAsset *)native.asset];
+    objc_setAssociatedObject(native, &FVPPlaybackAssetKey, source, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    if (source.observe) source.observe(native);
+  }
+  if (options.initialBufferSeconds.doubleValue > 0) {
+    objc_setAssociatedObject(item.playerItem, &FVPPlaybackBufferKey, options.forwardBufferSeconds ?: @0,
+                             OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    item.playerItem.preferredForwardBufferDuration = options.initialBufferSeconds.doubleValue;
+  } else if (options.forwardBufferSeconds) {
+    item.playerItem.preferredForwardBufferDuration = options.forwardBufferSeconds.doubleValue;
+  }
+  return item;
+}

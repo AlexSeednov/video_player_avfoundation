@@ -13,10 +13,12 @@ let package = Package(
     .macOS("10.15"),
   ],
   products: [
+    .library(name: "VideoPlayerPiP", targets: ["VideoPlayerPiP"]),
     .library(name: "video-player-avfoundation", targets: ["video_player_avfoundation"])
   ],
   dependencies: [],
   targets: [
+    .target(name: "VideoPlayerPiP"),
     .target(
       name: "video_player_avfoundation",
       dependencies: [

@@ -111,8 +111,30 @@ NS_ASSUME_NONNULL_BEGIN
 #endif
 @end
 
+/// A resolved online or local asset. Its key delegate must stay alive with the item.
+@interface FVPPlaybackAsset : NSObject
+- (instancetype)initWithURL:(NSURL *)url session:(AVContentKeySession *)session
+    NS_SWIFT_NAME(init(url:session:));
+@property(nonatomic, readonly) NSURL *url;
+@property(nonatomic, readonly) AVContentKeySession *session;
+@property(nonatomic, copy, nullable) void (^observe)(AVPlayerItem *);
+@property(nonatomic, copy, nullable) BOOL (^renew)(NSString *, NSURL *, NSURL *, NSURL *);
+@end
+
+@class FVPCreationOptions;
+/// The same path builds the initial item and every replacement.
+FOUNDATION_EXPORT NSObject<FVPAVPlayerItem> *FVPCreateItem(id<FVPAVFactory> factory,
+                                                         FVPCreationOptions *options);
+/// Lift the optional preparation target only for the item that started playback.
+FOUNDATION_EXPORT void FVPRestorePlaybackBuffer(AVPlayerItem *item);
+
+FOUNDATION_EXPORT FVPPlaybackAsset *_Nullable FVPPlaybackAssetForItem(AVPlayerItem *item);
+
 /// A default implementation of the FVPAVFactory protocol, using real AVFoundation objects.
 @interface FVPDefaultAVFactory : NSObject <FVPAVFactory>
+/// Host-defined license provider, scoped to this Flutter engine.
+@property(nonatomic, copy, nullable) FVPPlaybackAsset *_Nullable (^sourceProvider)(
+    NSURL *, NSURL *_Nullable, NSURL *_Nullable, NSString *_Nullable);
 @end
 
 NS_ASSUME_NONNULL_END

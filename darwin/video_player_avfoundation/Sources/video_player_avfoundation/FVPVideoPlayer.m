@@ -8,6 +8,7 @@
 #import <GLKit/GLKit.h>
 
 #import "./include/video_player_avfoundation/AVAssetTrackUtils.h"
+#import "./include/video_player_avfoundation/FVPAVFactory.h"
 
 static void *timeRangeContext = &timeRangeContext;
 static void *statusContext = &statusContext;
@@ -296,6 +297,9 @@ NS_INLINE CGFloat radiansToDegrees(CGFloat radians) {
     // as it is not available in AVPlayerItem.
     AVPlayer *player = (AVPlayer *)object;
     BOOL isNowPlaying = player.rate > 0;
+    if (isNowPlaying && player.currentItem) {
+      FVPRestorePlaybackBuffer(player.currentItem);
+    }
     // Sync _isPlaying with the actual rate to handle external playback changes
     // (e.g. iOS PiP play/pause controls), so that subsequent updatePlayingState
     // calls don't incorrectly override the externally-set state.
@@ -515,12 +519,8 @@ NS_INLINE CGFloat radiansToDegrees(CGFloat radians) {
   _isInitialized = NO;
 
   // Create the new player item from the given options.
-  NSDictionary<NSString *, NSString *> *headers = options.httpHeaders;
-  NSDictionary<NSString *, id> *itemOptions =
-      headers.count == 0 ? nil : @{@"AVURLAssetHTTPHeaderFieldsKey" : headers};
-  NSObject<FVPAVAsset> *asset = [_avFactory URLAssetWithURL:[NSURL URLWithString:options.uri]
-                                                    options:itemOptions];
-  NSObject<FVPAVPlayerItem> *newItem = [_avFactory playerItemWithAsset:asset];
+  NSObject<FVPAVPlayerItem> *newItem = FVPCreateItem(_avFactory, options);
+  NSObject<FVPAVAsset> *asset = newItem.asset;
 
   // Replace the current item.
   [_player replaceCurrentItemWithPlayerItem:newItem.playerItem];

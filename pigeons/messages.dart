@@ -30,6 +30,13 @@ class CreationOptions {
 
   String uri;
   Map<String, String> httpHeaders;
+
+  /// These fields never enter the asset's HTTP headers.
+  String? licenseUri;
+  String? certificateUri;
+  String? offlineId;
+  double? forwardBufferSeconds;
+  double? initialBufferSeconds;
 }
 
 class TexturePlayerIds {
@@ -58,6 +65,17 @@ class MediaSelectionAudioTrackData {
 
 @HostApi()
 abstract class AVFoundationVideoPlayerApi {
+  /// Update the current item only if its source is still the expected one.
+  @ObjCSelector(
+    'renewFairPlayForPlayer:originalManifest:manifest:certificate:license:',
+  )
+  bool renewFairPlay(
+    int playerId,
+    String originalManifest,
+    String manifest,
+    String certificate,
+    String license,
+  );
   @ObjCSelector('initialize')
   void initialize();
   // Creates a new player using a platform view for rendering and returns its

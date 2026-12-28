@@ -1,3 +1,9 @@
+## 2.9.3+7 - Forked
+
+* Resolve protected items and retain their key sessions through a shared factory for first open and replacement. Apply per-item buffering and renew FairPlay addresses in place.
+* Provide `VideoPictureInPicture` for a scene-owned player layer on iOS.
+* Use `initialBufferSeconds` as a per-item preference until playback begins, including playback started from native controls.
+
 ## 2.9.3+5 - Forked
 
 * Logs track-loading error codes without exposing source URLs.
